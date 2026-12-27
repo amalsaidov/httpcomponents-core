@@ -397,12 +397,23 @@ public class TimeValue implements Comparable<TimeValue> {
 
     /**
      * Converts this instance of to a Duration.
+     * <p>
+     * A value that exceeds the range of a Duration saturates to {@code Long.MIN_VALUE} or {@code Long.MAX_VALUE}
+     * seconds, the same way conversions to a finer {@link TimeUnit} do.
+     * </p>
      *
      * @return a Duration.
      * @since 5.2
      */
     public Duration toDuration() {
-        return duration == 0 ? Duration.ZERO : Duration.of(duration, toChronoUnit(timeUnit));
+        if (duration == 0) {
+            return Duration.ZERO;
+        }
+        if (timeUnit.compareTo(TimeUnit.SECONDS) > 0) {
+            // Duration is backed by a long number of seconds; coarser units may not fit.
+            return Duration.ofSeconds(timeUnit.toSeconds(duration));
+        }
+        return Duration.of(duration, toChronoUnit(timeUnit));
     }
 
     public long toHours() {

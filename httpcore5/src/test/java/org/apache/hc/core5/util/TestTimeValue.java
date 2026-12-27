@@ -290,6 +290,18 @@ class TestTimeValue {
     }
 
     @Test
+    void testToDurationSaturates() {
+        Assertions.assertThat(TimeValue.MAX_VALUE.toDuration()).isEqualTo(Duration.ofSeconds(Long.MAX_VALUE));
+        Assertions.assertThat(TimeValue.ofDays(Long.MAX_VALUE).toDuration()).isEqualTo(Duration.ofSeconds(Long.MAX_VALUE));
+        Assertions.assertThat(TimeValue.ofHours(Long.MAX_VALUE).toDuration()).isEqualTo(Duration.ofSeconds(Long.MAX_VALUE));
+        Assertions.assertThat(TimeValue.ofMinutes(Long.MAX_VALUE).toDuration()).isEqualTo(Duration.ofSeconds(Long.MAX_VALUE));
+        Assertions.assertThat(TimeValue.ofMinutes(Long.MIN_VALUE).toDuration()).isEqualTo(Duration.ofSeconds(Long.MIN_VALUE));
+        Assertions.assertThat(TimeValue.ofDays(2).toDuration()).isEqualTo(Duration.ofDays(2));
+        Assertions.assertThat(TimeValue.ofHours(-3).toDuration()).isEqualTo(Duration.ofHours(-3));
+        Assertions.assertThat(TimeValue.ofMinutes(5).toDuration()).isEqualTo(Duration.ofMinutes(5));
+    }
+
+    @Test
     void testEqualsAndHashCode() {
         final TimeValue tv1 = TimeValue.ofMilliseconds(1000L);
         final TimeValue tv2 = TimeValue.ofMilliseconds(1001L);
